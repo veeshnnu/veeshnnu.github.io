@@ -229,6 +229,39 @@
   .lamp-svg{width:min(230px,72%);transition:transform .55s cubic-bezier(.22,1,.36,1)}
   .project:hover .lamp-svg{transform:translateY(-5px)}
 
+  /* smart street light — tap to switch on / off */
+  .lamp-toggle{position:relative;width:100%;height:100%;display:grid;place-items:center;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .lamp-toggle::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+    background:radial-gradient(ellipse 72% 62% at 60% 26%,rgba(255,196,84,.34),rgba(255,196,84,.1) 55%,transparent 78%);
+    transition:opacity .6s ease}
+  .lamp-toggle.is-on::before{opacity:1}
+  .lamp-toggle:focus-visible{outline:2px solid var(--green);outline-offset:-6px}
+  .lamp-toggle:active .lamp-svg{transform:scale(.985)}
+  .lamp-hint{position:absolute;right:14px;bottom:12px;display:inline-flex;align-items:center;gap:7px;
+    font-size:.62rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);
+    transition:color .4s ease}
+  .lamp-hint i{width:7px;height:7px;border-radius:50%;background:#b9bcb6;flex:none;
+    transition:background-color .4s ease,box-shadow .4s ease}
+  .lamp-toggle.is-on .lamp-hint{color:#a5761a}
+  html[data-theme="dark"] .lamp-toggle.is-on .lamp-hint{color:#e8c15a}
+  .lamp-toggle.is-on .lamp-hint i{background:#f5b93f;box-shadow:0 0 8px 2px rgba(245,185,63,.65)}
+  .lamp-back{fill:var(--green-tint);transition:fill .6s ease}
+  .lamp-toggle.is-on .lamp-back{fill:#f4e3b6}
+  html[data-theme="dark"] .lamp-toggle.is-on .lamp-back{fill:#3d3016}
+  .lamp-light{opacity:0;transition:opacity .55s ease}
+  .lamp-toggle.is-on .lamp-light{opacity:1}
+  .lamp-toggle.is-on .lamp-flicker{animation:lamp-flicker .55s steps(1,end)}
+  @keyframes lamp-flicker{
+    0%{opacity:0}18%{opacity:.85}30%{opacity:.15}46%{opacity:1}
+    58%{opacity:.4}72%{opacity:1}84%{opacity:.7}100%{opacity:1}}
+  .lamp-bulb{fill:#c9ccc6;transition:fill .45s ease}
+  .lamp-toggle.is-on .lamp-bulb{fill:#ffd97a}
+  .lamp-rays{stroke:#e9a83a;opacity:0;transition:opacity .5s ease}
+  .lamp-toggle.is-on .lamp-rays{opacity:1}
+  .lamp-sensor{fill:var(--faint);transition:fill .45s ease}
+  .lamp-toggle.is-on .lamp-sensor{fill:var(--green)}
+
   /* skills + impact */
   .split{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.25fr);gap:0}
   .split>div{padding:6px 0}
@@ -629,17 +662,40 @@
             <h3>Smart Street Light<span class="p-sub">Embedded System</span></h3>
           </div>
           <div class="p-visual">
-            <svg class="lamp-svg" viewBox="0 0 240 250" fill="none" role="img" aria-label="Line illustration of a sensor-based smart street light">
-              <circle cx="158" cy="62" r="46" fill="var(--green-tint)"/>
-              <path d="M104 238V84" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
-              <path d="M104 90c0-18 13-27 32-28" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
-              <rect x="118" y="48" width="52" height="17" rx="8.5" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
-              <path d="M144 88v38M122 92l-14 32M166 92l14 32" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>
-              <rect x="80" y="152" width="48" height="30" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
-              <circle cx="104" cy="167" r="6" fill="var(--green)"/>
-              <path d="M66 238h76" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
-              <path d="M44 128a70 70 0 0 1 22-36M196 134a70 70 0 0 0-16-32" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>
-            </svg>
+            <button class="lamp-toggle is-on" id="lampToggle" type="button" aria-pressed="true"
+              aria-label="Smart street light illustration, currently on. Activate to switch it off.">
+              <svg class="lamp-svg" viewBox="0 0 240 250" fill="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="lampHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffd97a" stop-opacity=".85"/>
+                    <stop offset="45%" stop-color="#ffc94d" stop-opacity=".38"/>
+                    <stop offset="100%" stop-color="#ffc94d" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="lampCone" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffd97a" stop-opacity=".68"/>
+                    <stop offset="100%" stop-color="#ffd97a" stop-opacity=".08"/>
+                  </linearGradient>
+                </defs>
+                <circle class="lamp-back" cx="158" cy="62" r="46"/>
+                <g class="lamp-light">
+                  <g class="lamp-flicker">
+                    <circle cx="144" cy="62" r="56" fill="url(#lampHalo)"/>
+                    <path d="M128 68h32l42 168H86L128 68Z" fill="url(#lampCone)"/>
+                    <ellipse cx="144" cy="237" rx="60" ry="8" fill="#ffc94d" opacity=".32"/>
+                  </g>
+                </g>
+                <path d="M104 238V84" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+                <path d="M104 90c0-18 13-27 32-28" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+                <rect x="118" y="48" width="52" height="17" rx="8.5" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
+                <ellipse class="lamp-bulb" cx="144" cy="65" rx="15" ry="4.5"/>
+                <path class="lamp-rays" d="M144 84v34M120 88l-13 30M168 88l13 30" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>
+                <rect x="80" y="152" width="48" height="30" rx="7" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
+                <circle class="lamp-sensor" cx="104" cy="167" r="6"/>
+                <path d="M66 238h76" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+                <path d="M44 128a70 70 0 0 1 22-36M196 134a70 70 0 0 0-16-32" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>
+              </svg>
+              <span class="lamp-hint" aria-hidden="true"><i></i><span id="lampHint">Tap the light</span></span>
+            </button>
             <span class="vis-tag">Concept visual</span>
           </div>
           <div class="p-body">
@@ -1009,6 +1065,21 @@
         if (ghNote) ghNote.innerHTML = "Couldn't load live numbers right now — see them at " +
           "<a href=\"https://github.com/veeshnnu\" target=\"_blank\" rel=\"noopener\">github.com/veeshnnu</a>";
       });
+  }
+
+  /* smart street light — tap / click / keyboard to switch on & off */
+  var lamp = document.getElementById("lampToggle");
+  var lampHint = document.getElementById("lampHint");
+  if (lamp) {
+    lamp.addEventListener("click", function(){
+      var on = lamp.getAttribute("aria-pressed") !== "true";
+      lamp.setAttribute("aria-pressed", on ? "true" : "false");
+      lamp.classList.toggle("is-on", on);
+      lamp.setAttribute("aria-label", on
+        ? "Smart street light illustration, currently on. Activate to switch it off."
+        : "Smart street light illustration, currently off. Activate to switch it on.");
+      if (lampHint) lampHint.textContent = on ? "Tap to switch off" : "Tap to switch on";
+    });
   }
 
   /* copy buttons */
